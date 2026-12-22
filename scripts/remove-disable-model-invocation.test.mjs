@@ -26,7 +26,7 @@ async function makeFixture() {
   );
   await writeFile(
     join(root, "skills", "nested", "false-value", "agents", "openai.yaml"),
-    "interface:\n  display_name: False value\npolicy:\n  allow_implicit_invocation: false\n  other_policy: Keep this field\n",
+    "interface:\n  display_name: False value\npolicy: # keep policy\n  other_policy: Keep this field\n\n  # keep this comment\n  allow_implicit_invocation: false\n",
   );
   await mkdir(join(root, "skills", "quoted-value", "agents"), { recursive: true });
   await writeFile(
@@ -77,7 +77,7 @@ test("removes only the true restriction from SKILL.md frontmatter", async () => 
         join(root, "skills", "nested", "false-value", "agents", "openai.yaml"),
         "utf8",
       ),
-      "interface:\n  display_name: False value\npolicy:\n  other_policy: Keep this field\n",
+      "interface:\n  display_name: False value\npolicy: # keep policy\n  other_policy: Keep this field\n\n  # keep this comment\n",
     );
     assert.equal(
       await readFile(join(root, "skills", "quoted-value", "SKILL.md"), "utf8"),

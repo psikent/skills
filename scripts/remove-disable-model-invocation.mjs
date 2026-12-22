@@ -7,8 +7,8 @@ const frontmatterPattern = /^(---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/;
 const removableClaudeFieldPattern =
   /^disable-model-invocation:\s*true(?:\s+#.*)?\s*$/;
 const removableCodexFieldPattern =
-  /^\s+allow_implicit_invocation:\s*false(?:\s+#.*)?\s*$/;
-const policyHeadingPattern = /^(\s*)policy:\s*$/;
+  /^[ \t]+allow_implicit_invocation:\s*false(?:\s+#.*)?\s*$/;
+const policyHeadingPattern = /^([ \t]*)policy:\s*(?:#.*)?$/;
 
 function* skillFiles(directory) {
   const entries = readdirSync(directory, { withFileTypes: true }).sort((left, right) => {
@@ -49,26 +49,47 @@ function removeCodexRestriction(content) {
   const newline = content.includes("\r\n") ? "\r\n" : "\n";
   const lines = content.split(/\r?\n/);
   const retainedLines = [];
+  let policyBlock = null;
   let changed = false;
 
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    if (!removableCodexFieldPattern.test(line)) {
+  for (const line of lines) {
+    const isBlank = line.trim() === "";
+    const indent = line.match(/^[ \t]*/)[0].length;
+
+    if (policyBlock && !isBlank && indent <= policyBlock.indent) {
+      if (!policyBlock.hasContent) retainedLines.splice(policyBlock.headingIndex, 1);
+      policyBlock = null;
+    }
+
+    const policyMatch = line.match(policyHeadingPattern);
+    if (policyMatch && indent === 0) {
       retainedLines.push(line);
+      policyBlock = {
+        indent,
+        childIndent: null,
+        headingIndex: retainedLines.length - 1,
+        hasContent: false,
+      };
       continue;
     }
 
-    const previous = retainedLines.at(-1);
-    const policyMatch = previous?.match(policyHeadingPattern);
-    if (!policyMatch) {
-      retainedLines.push(line);
-      continue;
+    if (policyBlock && !isBlank && indent > policyBlock.indent) {
+      policyBlock.childIndent ??= indent;
+      if (
+        removableCodexFieldPattern.test(line) &&
+        indent === policyBlock.childIndent
+      ) {
+        changed = true;
+        continue;
+      }
+      policyBlock.hasContent = true;
     }
 
-    changed = true;
-    const nextNonBlank = lines.slice(index + 1).find((candidate) => candidate.trim() !== "");
-    const nextIndent = nextNonBlank?.match(/^\s*/)[0].length ?? 0;
-    if (!nextNonBlank || nextIndent <= policyMatch[1].length) retainedLines.pop();
+    retainedLines.push(line);
+  }
+
+  if (policyBlock && !policyBlock.hasContent) {
+    retainedLines.splice(policyBlock.headingIndex, 1);
   }
 
   return changed ? retainedLines.join(newline) : content;
