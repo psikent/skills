@@ -114,6 +114,10 @@ In your agent, run it once per repo. It will:
 
 ### 3. Bam - you're ready to go.
 
+## Fork maintenance
+
+This fork follows `mattpocock/skills` and applies its invocation policy during synchronization. See [Fork synchronization](./docs/fork-sync.md) for the upstream remote, schedule, merge behavior, transformation scope, and safety boundary.
+
 ## Why These Skills Exist
 
 I built these skills as a way to fix common failure modes I see with Claude Code, Codex, and other coding agents.

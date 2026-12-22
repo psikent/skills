@@ -1,0 +1,95 @@
+name: Sync upstream skills
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Merge upstream and remove invocation restrictions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout fork main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Configure Git identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git remote get-url upstream >/dev/null 2>&1; then
+            git remote add upstream https://github.com/mattpocock/skills.git
+          fi
+          git remote -v
+
+      - name: Fetch and merge upstream main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags upstream main
+          if ! git merge --no-edit upstream/main; then
+            echo "::error::The upstream merge has conflicts. No changes were pushed."
+            echo "Unmerged paths:"
+            git diff --name-only --diff-filter=U || true
+            echo "Working tree status:"
+            git status --short
+            exit 1
+          fi
+          git log -1 --oneline --decorate
+
+      - name: Remove Claude Code and Codex invocation restrictions
+        run: node scripts/remove-disable-model-invocation.mjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run offline sync tests
+        run: npm run test:sync
+
+      - name: Check frontmatter and whitespace
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run check-frontmatter
+          git diff --check
+
+      - name: Commit transformed files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add skills
+          if ! git diff --cached --quiet; then
+            git diff --cached --stat
+            git commit -m "chore: sync upstream skills"
+          else
+            echo "No transformed files to commit."
+          fi
+
+      - name: Push without force
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-list --count origin/main..HEAD)" == "0" ]]; then
+            echo "Fork main is already up to date."
+            exit 0
+          fi
+          git push origin HEAD:main
