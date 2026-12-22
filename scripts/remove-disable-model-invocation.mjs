@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repositorySkillsRoot = fileURLToPath(new URL("../skills", import.meta.url));
 const frontmatterPattern = /^(---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/;
 const removableClaudeFieldPattern =
-  /^\s*disable-model-invocation:\s*true(?:\s+#.*)?\s*$/;
+  /^disable-model-invocation:\s*true(?:\s+#.*)?\s*$/;
 const removableCodexFieldPattern =
   /^\s+allow_implicit_invocation:\s*false(?:\s+#.*)?\s*$/;
 const policyHeadingPattern = /^(\s*)policy:\s*$/;
@@ -58,14 +58,17 @@ function removeCodexRestriction(content) {
       continue;
     }
 
-    changed = true;
     const previous = retainedLines.at(-1);
     const policyMatch = previous?.match(policyHeadingPattern);
-    if (policyMatch) {
-      const nextNonBlank = lines.slice(index + 1).find((candidate) => candidate.trim() !== "");
-      const nextIndent = nextNonBlank?.match(/^\s*/)[0].length ?? 0;
-      if (!nextNonBlank || nextIndent <= policyMatch[1].length) retainedLines.pop();
+    if (!policyMatch) {
+      retainedLines.push(line);
+      continue;
     }
+
+    changed = true;
+    const nextNonBlank = lines.slice(index + 1).find((candidate) => candidate.trim() !== "");
+    const nextIndent = nextNonBlank?.match(/^\s*/)[0].length ?? 0;
+    if (!nextNonBlank || nextIndent <= policyMatch[1].length) retainedLines.pop();
   }
 
   return changed ? retainedLines.join(newline) : content;

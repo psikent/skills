@@ -31,11 +31,11 @@ async function makeFixture() {
   await mkdir(join(root, "skills", "quoted-value", "agents"), { recursive: true });
   await writeFile(
     join(root, "skills", "quoted-value", "SKILL.md"),
-    "---\r\nname: quoted-value\r\ndisable-model-invocation: \"true\"\r\ndescription: Keep this field\r\n---\r\nBody\r\n",
+    "---\r\nname: quoted-value\r\ndisable-model-invocation: \"true\"\r\ndescription: |\r\n  disable-model-invocation: true\r\n---\r\nBody\r\n",
   );
   await writeFile(
     join(root, "skills", "quoted-value", "agents", "openai.yaml"),
-    "interface:\r\n  display_name: Quoted value\r\npolicy:\r\n  allow_implicit_invocation: \"false\"\r\n",
+    "interface:\r\n  display_name: Quoted value\r\npolicy:\r\n  allow_implicit_invocation: \"false\"\r\nother:\r\n  allow_implicit_invocation: false\r\n",
   );
   await mkdir(join(root, "skills", "no-frontmatter"), { recursive: true });
   await writeFile(
@@ -81,14 +81,14 @@ test("removes only the true restriction from SKILL.md frontmatter", async () => 
     );
     assert.equal(
       await readFile(join(root, "skills", "quoted-value", "SKILL.md"), "utf8"),
-      "---\r\nname: quoted-value\r\ndisable-model-invocation: \"true\"\r\ndescription: Keep this field\r\n---\r\nBody\r\n",
+      "---\r\nname: quoted-value\r\ndisable-model-invocation: \"true\"\r\ndescription: |\r\n  disable-model-invocation: true\r\n---\r\nBody\r\n",
     );
     assert.equal(
       await readFile(
         join(root, "skills", "quoted-value", "agents", "openai.yaml"),
         "utf8",
       ),
-      "interface:\r\n  display_name: Quoted value\r\npolicy:\r\n  allow_implicit_invocation: \"false\"\r\n",
+      "interface:\r\n  display_name: Quoted value\r\npolicy:\r\n  allow_implicit_invocation: \"false\"\r\nother:\r\n  allow_implicit_invocation: false\r\n",
     );
     assert.equal(
       await readFile(join(root, "skills", "no-frontmatter", "SKILL.md"), "utf8"),

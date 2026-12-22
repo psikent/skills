@@ -14,7 +14,7 @@ After a successful merge, `scripts/remove-disable-model-invocation.mjs` scans ev
 
 For each skill, the script also scans its sibling `agents/openai.yaml` file and removes `policy.allow_implicit_invocation: false`. This field is the matching Codex restriction. Other frontmatter, policy fields, metadata, body text, and files outside these two fields stay unchanged. Skills without a sibling Codex metadata file are left as they are.
 
-The resulting fork makes these skills reachable by both user and model in Claude Code and Codex. This is an intentional behavior change from upstream and applies to every matching skill, including skills in `in-progress/`.
+The resulting fork makes these skills reachable by both user and model in Claude Code and Codex. This is an intentional behavior change from upstream and applies to every matching skill, including skills in `in-progress/`. The script preserves upstream descriptions, README grouping text, human-facing docs, skill bodies, and all other frontmatter. Those texts retain upstream terminology, so this section is the fork-specific source of truth for the runtime invocation behavior.
 
 ## Verification
 
@@ -30,4 +30,4 @@ The offline tests cover field removal, absent fields, false values, quoted value
 
 ## Safety boundary
 
-The workflow writes only with the repository `GITHUB_TOKEN` and requests only `contents: write`. It uses the fixed upstream URL, preserves the full Git history, and pushes `HEAD` to `main` without force. A failed merge, failed test, failed frontmatter check, or remote push rejection leaves the remote fork unchanged. Resolve conflicts in a reviewed commit, then run the workflow manually again.
+The workflow writes only with the repository `GITHUB_TOKEN` and requests `contents: write` at the sync job level. The write token is exposed only to the final push step. It uses the fixed upstream URL, preserves the full Git history, and pushes `HEAD` to `main` without force. A failed merge, failed test, failed frontmatter check, or remote push rejection leaves the remote fork unchanged. Resolve conflicts in a reviewed commit, then run the workflow manually again.
