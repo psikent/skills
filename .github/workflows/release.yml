@@ -27,6 +27,7 @@ jobs:
         run: npm ci
 
       - name: Create Version Pull Request
+        id: changesets
         uses: changesets/action@v1
         with:
           version: npm run version
@@ -34,4 +35,10 @@ jobs:
           commit: "chore: version skills"
           title: "chore: version skills"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CHANGESETS_PAT }}
+
+      - name: Enable auto-merge on Version PR
+        if: steps.changesets.outputs.pullRequestNumber != ''
+        env:
+          GH_TOKEN: ${{ secrets.CHANGESETS_PAT }}
+        run: gh pr merge --auto --squash ${{ steps.changesets.outputs.pullRequestNumber }}
