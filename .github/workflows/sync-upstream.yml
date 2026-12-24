@@ -86,7 +86,7 @@ jobs:
       - name: Push without force
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.CHANGESETS_PAT }}
         run: |
           set -euo pipefail
           if [[ "$(git rev-list --count origin/main..HEAD)" == "0" ]]; then
