@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.4.1
+
+### Patch Changes
+
+- [#1642](https://github.com/mattpocock/skills/pull/1642) [`9ea1c1c`](https://github.com/mattpocock/skills/commit/9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280) Thanks [@mattpocock](https://github.com/mattpocock)! - domain-modeling: **qualify** a generic noun with the concept that owns it (**Message Action**, not **Action**) when it would mean two things in one context.
+
 ## 1.4.0
 
 ### Minor Changes
