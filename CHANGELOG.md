@@ -1,5 +1,11 @@
 # mattpocock-skills
 
+## 1.4.3
+
+### Patch Changes
+
+- [#1692](https://github.com/mattpocock/skills/pull/1692) [`31cbe8d`](https://github.com/mattpocock/skills/commit/31cbe8df0ed5952069e307cc69775f5483538306) Thanks [@mattpocock](https://github.com/mattpocock)! - `codebase-design` no longer ships `DESIGN-IT-TWICE.md`, its parallel sub-agent pattern for designing an interface several ways. `codebase-design` is a vocabulary, and that pattern was the part agents ran as a process. Thanks @jwross24 for [#1338](https://github.com/mattpocock/skills/issues/1338).
+
 ## 1.4.2
 
 ### Patch Changes
